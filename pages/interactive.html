@@ -1,0 +1,1303 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>众生渡</title><link rel="stylesheet" href="../styles.css"></head><body><div class="site"><nav class="nav"><a class="logo" href="#">众生渡</a><div class="links"><a class="" href="../index.html">主页</a><a class="" href="people.html">人物</a><a class="" href="memory.html">记忆</a><a class="" href="peripheral.html">周边</a><a class="active" href="interactive.html">互动页面</a><a class="" href="about.html">关于</a></div></nav><main><section class="page active" id="interactive"><h2 class="section-title">互动页面</h2><div class="panel"><p>以前开发的页面，这里可以一次性集合。</p><div class="tabs"><button class="tab active" data-tab="html-0">众生渡关系网</button></div><div class="tab-page active" id="html-0"><iframe class="html-frame" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;zh-CN&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;title&gt;众生渡 - 人物关系网络图&lt;/title&gt;
+&lt;script src=&quot;https://d3js.org/d3.v7.min.js&quot;&gt;&lt;/script&gt;
+&lt;style&gt;
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    padding: 0;
+    background: #f0f0f0;
+    font-family: &quot;Microsoft YaHei&quot;, Arial, sans-serif;
+}
+#tabs {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 50px;
+    background: #fff;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    padding: 0 15px;
+}
+.tab-item {
+    padding: 10px 25px;
+    margin-right: 5px;
+    cursor: pointer;
+    border-radius: 6px 6px 0 0;
+    font-size: 15px;
+    color: #666;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+}
+.tab-item:hover {
+    background: #f0f0f0;
+    color: #333;
+}
+.tab-item.active {
+    background: #f0f0f0;
+    color: #2c3e50;
+    border-bottom-color: #2c3e50;
+    font-weight: bold;
+}
+.tab-content {
+    display: none;
+    position: relative;
+    top: 50px;
+    left: 0;
+    right: 0;
+    min-height: calc(100vh - 50px);
+}
+.tab-content.active {
+    display: block;
+}
+#graph-header {
+    position: fixed;
+    top: 60px;
+    left: 10px;
+    z-index: 100;
+    background: rgba(255,255,255,0.95);
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+#graph-header h1 {
+    margin: 0;
+    font-size: 20px;
+    color: #333;
+}
+#search-container {
+    position: relative;
+}
+#search-input {
+    width: 200px;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    outline: none;
+}
+#search-input:focus {
+    border-color: #66afe9;
+    box-shadow: inset 0 1px 1px rgba(0,0,0,.075), 0 0 8px rgba(102, 175, 233, 0.6);
+}
+#suggestions {
+    position: absolute;
+    top: 38px;
+    left: 0;
+    right: 0;
+    max-height: 200px;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 0 0 4px 4px;
+    display: none;
+    z-index: 101;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+#suggestions.show {
+    display: block;
+}
+.suggestion-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 13px;
+}
+.suggestion-item:hover {
+    background: #f0f0f0;
+}
+.suggestion-item.selected {
+    background: #e8f4ff;
+}
+#current-info {
+    margin-left: 15px;
+    font-size: 14px;
+}
+#current-person {
+    font-weight: bold;
+    font-size: 16px;
+    color: #ff4444;
+}
+#stats {
+    color: #666;
+}
+#legend {
+    position: fixed;
+    top: 60px;
+    right: 10px;
+    z-index: 100;
+    background: rgba(255,255,255,0.95);
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    font-size: 12px;
+}
+#legend h3 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+}
+.legend-item {
+    display: flex;
+    align-items: center;
+    margin: 4px 0;
+}
+.legend-color {
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+    border-radius: 3px;
+}
+#graph-container {
+    width: 100%;
+    height: 100%;
+}
+svg {
+    display: block;
+}
+.node {
+    cursor: move;
+}
+.node:hover {
+    stroke: #000;
+    stroke-width: 2px;
+}
+.node-label {
+    font-size: 10px;
+    pointer-events: none;
+}
+.link {
+    stroke-opacity: 0.6;
+}
+.link-label {
+    font-size: 8px;
+    fill: #333;
+    pointer-events: none;
+}
+#add-container {
+    padding: 20px;
+    max-width: 900px;
+    margin: 0 auto;
+    background: #fff;
+    min-height: 100%;
+}
+#add-container h2 {
+    margin-top: 0;
+    color: #2c3e50;
+}
+.form-section {
+    margin-bottom: 25px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+.form-section h3 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    font-size: 16px;
+    color: #333;
+}
+.form-row {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+    align-items: end;
+}
+.form-group {
+    flex: 1;
+}
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 14px;
+    color: #555;
+}
+.form-group input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    outline: none;
+}
+.form-group input:focus {
+    border-color: #66afe9;
+    box-shadow: inset 0 1px 1px rgba(0,0,0,.075), 0 0 8px rgba(102, 175, 233, 0.6);
+}
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+.btn-primary {
+    background: #2c3e50;
+    color: #fff;
+}
+.btn-primary:hover {
+    background: #1a252f;
+}
+.btn-danger {
+    background: #dc3545;
+    color: #fff;
+}
+.btn-danger:hover {
+    background: #c82333;
+}
+.btn-success {
+    background: #28a745;
+    color: #fff;
+}
+.btn-success:hover {
+    background: #218838;
+}
+#relation-list {
+    margin-top: 15px;
+}
+.relation-item {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    gap: 10px;
+}
+.relation-item-info {
+    flex: 1;
+    font-size: 14px;
+}
+.relation-item-actions {
+    display: flex;
+    gap: 5px;
+}
+.relation-item-actions button {
+    padding: 4px 10px;
+    font-size: 12px;
+}
+.type-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+    color: #fff;
+    margin-right: 8px;
+}
+#stats-panel {
+    background: #e9ecef;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+#stats-panel p {
+    margin: 5px 0;
+    font-size: 14px;
+}
+#message-box {
+    position: fixed;
+    top: 70px;
+    right: 20px;
+    padding: 15px 20px;
+    border-radius: 6px;
+    background: #28a745;
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    display: none;
+    z-index: 300;
+    animation: slideIn 0.3s ease;
+}
+#message-box.error {
+    background: #dc3545;
+}
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+#loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+#loading-box {
+    background: #fff;
+    padding: 30px 50px;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    text-align: center;
+    animation: fadeIn 0.3s ease;
+}
+#loading-box p {
+    margin: 0;
+    font-size: 18px;
+    color: #333;
+}
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+#admin-trigger {
+    position: fixed;
+    bottom: 5px;
+    left: 5px;
+    width: 20px;
+    height: 20px;
+    background: #999;
+    opacity: 0.3;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 250;
+}
+#admin-trigger:hover {
+    opacity: 0.8;
+    background: #ccc;
+}
+#admin-mode-badge {
+    position: fixed;
+    bottom: 5px;
+    left: 30px;
+    background: #dc3545;
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 4px;
+    z-index: 300;
+    display: none;
+}
+#admin-mode-badge.show {
+    display: block;
+}
+.relation-item-checkbox {
+    margin-right: 10px;
+}
+.batch-delete-bar {
+    position: sticky;
+    bottom: 0;
+    background: #f8f9fa;
+    padding: 10px;
+    border-top: 1px solid #ddd;
+    margin-top: 15px;
+    display: none;
+}
+.batch-delete-bar.show {
+    display: block;
+}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id=&quot;tabs&quot;&gt;
+    &lt;div class=&quot;tab-item active&quot; data-tab=&quot;graph&quot;&gt;关系图&lt;/div&gt;
+    &lt;div class=&quot;tab-item&quot; data-tab=&quot;add&quot;&gt;新增关系&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div id=&quot;admin-trigger&quot;&gt;&lt;/div&gt;
+&lt;div id=&quot;admin-mode-badge&quot;&gt;管理员模式&lt;/div&gt;
+
+&lt;div id=&quot;graph-tab&quot; class=&quot;tab-content active&quot;&gt;
+    &lt;div id=&quot;graph-header&quot;&gt;
+        &lt;h1&gt;燕云百业众生渡，欢迎高级快加入！&lt;/h1&gt;
+        &lt;div id=&quot;search-container&quot;&gt;
+            &lt;input type=&quot;text&quot; id=&quot;search-input&quot; placeholder=&quot;输入人物姓名...&quot;&gt;
+            &lt;div id=&quot;suggestions&quot;&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div id=&quot;current-info&quot;&gt;
+            当前观测对象：&lt;span id=&quot;current-person&quot;&gt;-&lt;/span&gt;
+            &lt;div id=&quot;stats&quot;&gt;
+                1层关系：&lt;span id=&quot;relation-count&quot;&gt;0&lt;/span&gt;人， 总节点：&lt;span id=&quot;node-count&quot;&gt;0&lt;/span&gt;，总边数：&lt;span id=&quot;edge-count&quot;&gt;0&lt;/span&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div id=&quot;legend&quot;&gt;
+        &lt;h3&gt;关系颜色&lt;/h3&gt;
+        &lt;div class=&quot;legend-item&quot;&gt;
+            &lt;span class=&quot;legend-color&quot; style=&quot;background: #ff4444;&quot;&gt;&lt;/span&gt;
+            &lt;span&gt;观测对象&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div style=&quot;margin-top: 8px; font-size: 10px; color: #666;&quot;&gt;
+            点击节点可跳转&lt;br&gt;滚轮缩放 • 拖拽节点
+        &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div id=&quot;graph-container&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div id=&quot;add-tab&quot; class=&quot;tab-content&quot;&gt;
+    &lt;div id=&quot;add-container&quot;&gt;
+        &lt;h2&gt;新增人物关系&lt;/h2&gt;
+        &lt;div id=&quot;message-box&quot;&gt;&lt;/div&gt;
+        &lt;div id=&quot;stats-panel&quot;&gt;
+            &lt;p&gt;&lt;strong&gt;当前统计：&lt;/strong&gt;总人物：&lt;span id=&quot;total-people&quot;&gt;0&lt;/span&gt;，总关系：&lt;span id=&quot;total-relations&quot;&gt;0&lt;/span&gt;&lt;/p&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;form-section&quot;&gt;
+            &lt;h3&gt;添加新关系&lt;/h3&gt;
+            &lt;div class=&quot;form-row&quot;&gt;
+                &lt;div class=&quot;form-group&quot;&gt;
+                    &lt;label&gt;人物A&lt;/label&gt;
+                    &lt;input type=&quot;text&quot; id=&quot;person-a&quot; placeholder=&quot;输入人物姓名&quot;&gt;
+                &lt;/div&gt;
+                &lt;div class=&quot;form-group&quot;&gt;
+                    &lt;label&gt;关系类型&lt;/label&gt;
+                    &lt;input type=&quot;text&quot; id=&quot;relation-type&quot; placeholder=&quot;例如：师徒/闺蜜/队友...&quot;&gt;
+                &lt;/div&gt;
+                &lt;div class=&quot;form-group&quot;&gt;
+                    &lt;label&gt;人物B&lt;/label&gt;
+                    &lt;input type=&quot;text&quot; id=&quot;person-b&quot; placeholder=&quot;输入人物姓名&quot;&gt;
+                &lt;/div&gt;
+                &lt;div&gt;
+                    &lt;button class=&quot;btn btn-primary&quot; id=&quot;add-relation-btn&quot;&gt;添加关系&lt;/button&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;form-section&quot;&gt;
+            &lt;h3&gt;所有关系列表&lt;/h3&gt;
+            &lt;div style=&quot;margin-bottom: 15px;&quot;&gt;
+                &lt;input type=&quot;text&quot; id=&quot;relation-filter&quot; placeholder=&quot;输入人物姓名筛选关系...&quot; style=&quot;width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;&quot;&gt;
+            &lt;/div&gt;
+            &lt;div id=&quot;relation-list&quot;&gt;&lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;form-section&quot;&gt;
+            &lt;h3&gt;批量导入&lt;/h3&gt;
+            &lt;p style=&quot;font-size: 13px; color: #666; margin-bottom: 10px;&quot;&gt;格式：每行一个关系，用~分隔（人物A~关系类型~人物B）&lt;/p&gt;
+            &lt;textarea id=&quot;batch-import&quot; style=&quot;width: 100%; height: 120px; padding: 8px; font-size: 13px; border: 1px solid #ddd; border-radius: 4px;&quot; placeholder=&quot;例如：
+一念倾情~结义~佴瑾霜
+百里云倾~徒弟~炽木&quot;&gt;&lt;/textarea&gt;
+            &lt;div style=&quot;text-align: right; margin-top: 10px;&quot;&gt;
+                &lt;button class=&quot;btn btn-success&quot; id=&quot;batch-import-btn&quot;&gt;批量导入&lt;/button&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div style=&quot;text-align: right; margin-top: 20px; padding-top: 20px; border-top: 1px solid #ddd;&quot;&gt;
+            &lt;p style=&quot;font-size: 12px; color: #666; margin-bottom: 10px;&quot;&gt;提示：添加或导入关系后，数据会自动保存到云端&lt;/p&gt;
+            &lt;button class=&quot;btn btn-danger&quot; id=&quot;export-data-btn&quot;&gt;导出JSON数据&lt;/button&gt;
+        &lt;/div&gt;
+
+        &lt;div class=&quot;batch-delete-bar&quot; id=&quot;batch-delete-bar&quot;&gt;
+            &lt;button class=&quot;btn btn-danger&quot; id=&quot;batch-delete-btn&quot;&gt;删除选中关系&lt;/button&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+// JSONBin.io 配置
+const JSONBIN_BIN_ID = '69e3b95daaba8821971267c2';
+const JSONBIN_MASTER_KEY = '$2a$10$wi5FDFT3NSHt7kkyLUpXwuroY571Gw7s356CgHwfhjJBXvhuaAC..';
+const JSONBIN_READ_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`;
+const JSONBIN_WRITE_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
+
+// 应用数据
+let appData = {&quot;people&quot;: [], &quot;relations&quot;: {}};
+
+// 管理员模式
+let isAdminMode = false;
+let adminClickCount = 0;
+let adminClickTimer = null;
+const ADMIN_PASSWORD = '高';
+
+function initAdminTrigger() {
+    console.log('initAdminTrigger called');
+    const trigger = document.getElementById('admin-trigger');
+    if (!trigger) {
+        console.error('admin-trigger element not found');
+        return;
+    }
+    console.log('admin-trigger found, adding click listener');
+    trigger.addEventListener('click', () =&gt; {
+        console.log('admin-trigger clicked, count:', adminClickCount + 1);
+        adminClickCount++;
+        if (adminClickTimer) clearTimeout(adminClickTimer);
+        adminClickTimer = setTimeout(() =&gt; {
+            adminClickCount = 0;
+        }, 3000);
+        if (adminClickCount &gt;= 3) {
+            adminClickCount = 0;
+            clearTimeout(adminClickTimer);
+            console.log('triggering admin mode prompt');
+            const answer = prompt('高级不高级');
+            if (answer !== null &amp;&amp; answer.trim() === ADMIN_PASSWORD) {
+                isAdminMode = true;
+                document.getElementById('admin-mode-badge').classList.add('show');
+                document.getElementById('batch-delete-bar').classList.add('show');
+                refreshRelationList();
+                console.log('entered admin mode');
+                showMessage('已进入管理员模式');
+            } else if (answer !== null) {
+                console.log('password incorrect');
+                showMessage('密码错误', true);
+            }
+        }
+    });
+}
+
+// 颜色映射
+typeColorMap = {};
+typeStrokeWidth = {};
+typeColorMap['观测对象'] = '#ff4444';
+typeStrokeWidth['观测对象'] = 3;
+
+// 生成随机颜色
+function generateColor() {
+    const hue = Math.floor(Math.random() * 360);
+    const saturation = 70 + Math.random() * 20;
+    const lightness = 40 + Math.random() * 20;
+    return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+}
+
+// 获取或创建关系类型颜色
+function getOrCreateTypeColor(type) {
+    if (!typeColorMap[type]) {
+        typeColorMap[type] = generateColor();
+        typeStrokeWidth[type] = 2;
+    }
+    return typeColorMap[type];
+}
+
+// 从 JSONBin.io 加载数据
+async function loadDataFromJSONBin() {
+    try {
+        const response = await fetch(JSONBIN_READ_URL + '?t=' + Date.now(), {
+            headers: {
+                'X-Master-Key': JSONBIN_MASTER_KEY,
+                'Cache-Control': 'no-cache'
+            }
+        });
+        console.log('JSONBin response status:', response.status);
+        const data = await response.json();
+        console.log('JSONBin data:', data);
+        
+        if (data.record &amp;&amp; data.record.people &amp;&amp; data.record.relations) {
+            appData.people = data.record.people || [];
+            appData.relations = data.record.relations || {};
+            console.log('从JSONBin加载数据成功', appData);
+        } else {
+            console.log('远程数据格式不正确，使用空数据');
+            appData.people = [];
+            appData.relations = {};
+        }
+    } catch (error) {
+        console.error('加载远程数据失败，使用空数据:', error);
+        appData.people = [];
+        appData.relations = {};
+    }
+}
+
+// 保存数据到 JSONBin.io
+async function saveDataToJSONBin() {
+    try {
+        await fetch(JSONBIN_WRITE_URL, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Master-Key': JSONBIN_MASTER_KEY
+            },
+            body: JSON.stringify(appData)
+        });
+        console.log('保存到JSONBin成功');
+        showMessage('保存成功');
+    } catch (error) {
+        console.error('保存到远程失败:', error);
+        showMessage('远程保存失败', true);
+    }
+}
+
+// 全局变量
+let width = window.innerWidth;
+let height = window.innerHeight - 50;
+let currentPerson = null;
+let simulation = null;
+let svg = null;
+let container = null;
+
+// 缩放功能
+const zoom = d3.zoom()
+    .scaleExtent([0.1, 4])
+    .on(&quot;zoom&quot;, (event) =&gt; {
+        container.attr(&quot;transform&quot;, event.transform);
+    });
+
+// 显示消息
+function showMessage(message, isError = false) {
+    const box = document.getElementById('message-box');
+    box.textContent = message;
+    box.classList.toggle('error', isError);
+    box.style.display = 'block';
+    setTimeout(() =&gt; {
+        box.style.display = 'none';
+    }, 3000);
+}
+
+// 导出数据
+function saveData() {
+    const dataStr = JSON.stringify(appData, null, 2);
+    const blob = new Blob([dataStr], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'zhong_sheng_du_relations.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showMessage('数据已导出');
+}
+
+// 添加关系
+async function addRelation(personA, type, personB) {
+    if (!personA || !personB || !type) {
+        return false;
+    }
+    if (!appData.people.includes(personA)) {
+        appData.people.push(personA);
+    }
+    if (!appData.people.includes(personB)) {
+        appData.people.push(personB);
+    }
+    if (!appData.relations[personA]) {
+        appData.relations[personA] = [];
+    }
+    const exists = appData.relations[personA].some(r =&gt; r.target === personB &amp;&amp; r.type === type);
+    if (!exists) {
+        appData.relations[personA].push({target: personB, type: type});
+    }
+    if (!appData.relations[personB]) {
+        appData.relations[personB] = [];
+    }
+    const reverseExists = appData.relations[personB].some(r =&gt; r.target === personA &amp;&amp; r.type === type);
+    if (!reverseExists) {
+        appData.relations[personB].push({target: personA, type: type});
+    }
+    await saveDataToJSONBin();
+    return true;
+}
+
+// 删除关系
+async function deleteRelation(source, target, type) {
+    if (appData.relations[source]) {
+        appData.relations[source] = appData.relations[source].filter(r =&gt; !(r.target === target &amp;&amp; r.type === type));
+    }
+    if (appData.relations[target]) {
+        appData.relations[target] = appData.relations[target].filter(r =&gt; !(r.target === source &amp;&amp; r.type === type));
+    }
+    cleanupUnusedPeople();
+    await saveDataToJSONBin();
+}
+
+// 清理未使用的人物
+function cleanupUnusedPeople() {
+    const usedPeople = new Set();
+    Object.keys(appData.relations).forEach(source =&gt; {
+        usedPeople.add(source);
+        appData.relations[source].forEach(rel =&gt; {
+            usedPeople.add(rel.target);
+        });
+    });
+    appData.people = appData.people.filter(person =&gt; usedPeople.has(person));
+    Object.keys(appData.relations).forEach(source =&gt; {
+        if (!usedPeople.has(source)) {
+            delete appData.relations[source];
+        }
+    });
+}
+
+// 刷新关系列表（带筛选功能）
+function refreshRelationList(filterQuery = '') {
+    const listDiv = document.getElementById('relation-list');
+    const allRelations = [];
+    const seen = new Set();
+
+    Object.keys(appData.relations).forEach(source =&gt; {
+        appData.relations[source].forEach(rel =&gt; {
+            if (source === rel.target) return;
+            const key = [source, rel.target].sort().join('|') + '|' + rel.type;
+            if (!seen.has(key)) {
+                seen.add(key);
+                allRelations.push({source, target: rel.target, type: rel.type});
+            }
+        });
+    });
+
+    const filtered = allRelations.filter(r =&gt; {
+        if (!filterQuery) return true;
+        return r.source.toLowerCase().includes(filterQuery) ||
+               r.target.toLowerCase().includes(filterQuery) ||
+               r.type.toLowerCase().includes(filterQuery);
+    });
+
+    if (filtered.length === 0) {
+        listDiv.innerHTML = '&lt;p style=&quot;text-align: center; color: #999; padding: 20px;&quot;&gt;暂无关系数据' + (filterQuery ? '（筛选无结果）' : '') + '&lt;/p&gt;';
+        return;
+    }
+    listDiv.innerHTML = filtered.map(r =&gt; `
+        &lt;div class=&quot;relation-item&quot; data-key=&quot;${r.source}-${r.target}-${r.type}&quot;&gt;
+            ${isAdminMode ? `&lt;input type=&quot;checkbox&quot; class=&quot;relation-item-checkbox&quot; data-source=&quot;${r.source}&quot; data-target=&quot;${r.target}&quot; data-type=&quot;${r.type}&quot;&gt;` : ''}
+            &lt;div class=&quot;relation-item-info&quot;&gt;
+                &lt;span class=&quot;type-badge&quot; style=&quot;background: ${getOrCreateTypeColor(r.type)}&quot;&gt;${r.type}&lt;/span&gt;
+                &lt;strong&gt;${r.source}&lt;/strong&gt; ↔ &lt;strong&gt;${r.target}&lt;/strong&gt;
+            &lt;/div&gt;
+            ${isAdminMode ? '' : ''}
+        &lt;/div&gt;
+    `).join('');
+}
+
+// 更新统计
+function updateStats(protagonist, relationCount, nodeCount, edgeCount) {
+    if (protagonist) {
+        d3.select(&quot;#relation-count&quot;).text(relationCount);
+        d3.select(&quot;#node-count&quot;).text(nodeCount);
+        d3.select(&quot;#edge-count&quot;).text(edgeCount);
+    }
+    // 使用 Set 去重，确保每对人物+每种类型只计算一次
+    const seen = new Set();
+    let totalRelations = 0;
+    Object.keys(appData.relations).forEach(source =&gt; {
+        appData.relations[source].forEach(rel =&gt; {
+            const key = [source, rel.target].sort().join('|') + '|' + rel.type;
+            if (!seen.has(key)) {
+                seen.add(key);
+                totalRelations++;
+            }
+        });
+    });
+    document.getElementById('total-people').textContent = appData.people.length;
+    document.getElementById('total-relations').textContent = totalRelations;
+}
+
+// 删除关系并刷新
+async function deleteRelationAndRefresh(source, target, type) {
+    await deleteRelation(source, target, type);
+    refreshRelationList();
+    updateStats();
+    showMessage('已删除关系');
+}
+
+window.deleteRelationAndRefresh = deleteRelationAndRefresh;
+
+// 添加关系按钮
+document.getElementById('add-relation-btn').addEventListener('click', async () =&gt; {
+    const personA = document.getElementById('person-a').value.trim();
+    const personB = document.getElementById('person-b').value.trim();
+    const type = document.getElementById('relation-type').value.trim();
+    if (!personA || !personB || !type) {
+        showMessage('请输入完整信息', true);
+        return;
+    }
+    if (personA === personB) {
+        showMessage('两个人物不能相同', true);
+        return;
+    }
+    const success = await addRelation(personA, type, personB);
+    if (success) {
+        getOrCreateTypeColor(type);
+        refreshLegendForAllTypes();
+        showMessage('添加成功，数据已自动保存到云端');
+        document.getElementById('person-a').value = '';
+        document.getElementById('person-b').value = '';
+        document.getElementById('relation-type').value = '';
+        refreshRelationList();
+        updateStats();
+    }
+});
+
+// 批量导入按钮
+document.getElementById('batch-import-btn').addEventListener('click', async () =&gt; {
+    const text = document.getElementById('batch-import').value.trim();
+    if (!text) {
+        showMessage('请输入要导入的数据', true);
+        return;
+    }
+    const lines = text.split('\n');
+    let count = 0;
+    for (const line of lines) {
+        const parts = line.split('~').map(p =&gt; p.trim()).filter(p =&gt; p);
+        if (parts.length === 3) {
+            const [a, type, b] = parts;
+            if (a &amp;&amp; type &amp;&amp; b &amp;&amp; a !== b) {
+                await addRelation(a, type, b);
+                getOrCreateTypeColor(type);
+                count++;
+            }
+        }
+    }
+    if (count &gt; 0) {
+        refreshLegendForAllTypes();
+    }
+    showMessage(`成功导入 ${count} 条关系，数据已自动保存到云端`);
+    refreshRelationList();
+    updateStats();
+    document.getElementById('batch-import').value = '';
+});
+
+// 导出数据按钮
+document.getElementById('export-data-btn').addEventListener('click', () =&gt; {
+    saveData();
+});
+
+// 关系筛选功能
+document.getElementById('relation-filter').addEventListener('input', (e) =&gt; {
+    const query = e.target.value.trim().toLowerCase();
+    refreshRelationList(query);
+});
+
+// 批量删除按钮
+document.getElementById('batch-delete-btn').addEventListener('click', async () =&gt; {
+    if (!isAdminMode) {
+        showMessage('请先进入管理员模式', true);
+        return;
+    }
+    const checked = document.querySelectorAll('.relation-item-checkbox:checked');
+    if (checked.length === 0) {
+        showMessage('请先勾选要删除的关系', true);
+        return;
+    }
+    if (!confirm(`确定要删除选中的 ${checked.length} 条关系吗？`)) {
+        return;
+    }
+    for (const checkbox of checked) {
+        const source = checkbox.dataset.source;
+        const target = checkbox.dataset.target;
+        const type = checkbox.dataset.type;
+        await deleteRelation(source, target, type);
+    }
+    isAdminMode = false;
+    document.getElementById('admin-mode-badge').classList.remove('show');
+    document.getElementById('batch-delete-bar').classList.remove('show');
+    refreshLegendForAllTypes();
+    refreshRelationList();
+    updateStats();
+    showMessage(`已删除 ${checked.length} 条关系`);
+});
+
+// 初始化SVG
+function initSVG() {
+    d3.select(&quot;#graph-container svg&quot;).remove();
+    width = window.innerWidth;
+    height = window.innerHeight - 50;
+    svg = d3.select(&quot;#graph-container&quot;)
+        .append(&quot;svg&quot;)
+        .attr(&quot;width&quot;, width)
+        .attr(&quot;height&quot;, height);
+    container = svg.append(&quot;g&quot;);
+    svg.call(zoom);
+}
+
+// 构建关系图
+function buildGraph(protagonist) {
+    currentPerson = protagonist;
+    d3.select(&quot;#current-person&quot;).text(protagonist);
+
+    const nodes = [];
+    const edges = [];
+    const nodeMap = new Map();
+
+    nodes.push({
+        id: protagonist,
+        name: protagonist,
+        group: '观测对象'
+    });
+    nodeMap.set(protagonist, nodes[0]);
+
+    const relations = appData.relations[protagonist] || [];
+
+    relations.forEach(rel =&gt; {
+        const target = rel.target;
+        const type = rel.type;
+        if (!nodeMap.has(target)) {
+            nodes.push({
+                id: target,
+                name: target,
+                group: type
+            });
+            nodeMap.set(target, nodes[nodes.length - 1]);
+        }
+        edges.push({
+            source: protagonist,
+            target: target,
+            label: type,
+            type: type
+        });
+    });
+
+    const firstLayer = nodes.slice(1).map(d =&gt; d.id);
+
+    const edgeMap = new Map();
+
+    firstLayer.forEach(p1 =&gt; {
+        firstLayer.forEach(p2 =&gt; {
+            if (p1 === p2) return;
+            const relationsBetween = (appData.relations[p1] || []).filter(r =&gt; r.target === p2);
+            relationsBetween.forEach(rel =&gt; {
+                const key = [p1, p2].sort().join('-');
+                if (!edgeMap.has(key)) {
+                    edgeMap.set(key, {
+                        source: p1,
+                        target: p2,
+                        types: [],
+                    });
+                }
+                if (!edgeMap.get(key).types.includes(rel.type)) {
+                    edgeMap.get(key).types.push(rel.type);
+                }
+            });
+        });
+    });
+
+    edges.forEach(e =&gt; {
+        const key = [e.source, e.target].sort().join('-');
+        if (!edgeMap.has(key)) {
+            edgeMap.set(key, {
+                source: e.source,
+                target: e.target,
+                types: [e.type],
+            });
+        } else {
+            if (!edgeMap.get(key).types.includes(e.type)) {
+                edgeMap.get(key).types.push(e.type);
+            }
+        }
+    });
+
+    const mergedEdges = [];
+    edgeMap.forEach(item =&gt; {
+        mergedEdges.push({
+            source: item.source,
+            target: item.target,
+            label: item.types.join(','),
+            type: item.types[0]
+        });
+    });
+    edges.length = 0;
+    edges.push(...mergedEdges);
+
+    updateStats(protagonist, firstLayer.length, nodes.length, edges.length);
+    renderGraph(nodes, edges);
+    refreshLegendForAllTypes();
+}
+
+// 渲染关系图
+function renderGraph(nodes, edges) {
+    container.selectAll(&quot;*&quot;).remove();
+
+    const linkGroup = container.append(&quot;g&quot;);
+    const labelGroup = container.append(&quot;g&quot;);
+    const nodeGroup = container.append(&quot;g&quot;);
+    const textGroup = container.append(&quot;g&quot;);
+
+    const nodeData = nodes.map(d =&gt; Object.create(d));
+    const linkData = edges.map(d =&gt; Object.create(d));
+
+    simulation = d3.forceSimulation(nodeData)
+        .force(&quot;link&quot;, d3.forceLink(linkData).id(d =&gt; d.id).distance(120))
+        .force(&quot;charge&quot;, d3.forceManyBody().strength(-800))
+        .force(&quot;center&quot;, d3.forceCenter(width / 2, height / 2))
+        .force(&quot;collide&quot;, d3.forceCollide().radius(40));
+
+    const link = linkGroup.selectAll(&quot;line&quot;)
+        .data(linkData)
+        .join(&quot;line&quot;)
+        .attr(&quot;class&quot;, &quot;link&quot;)
+        .attr(&quot;stroke&quot;, d =&gt; getOrCreateTypeColor(d.type))
+        .attr(&quot;stroke-width&quot;, d =&gt; typeStrokeWidth[d.type] || 1)
+        .attr(&quot;stroke-opacity&quot;, 0.6);
+
+    const linkLabels = labelGroup.selectAll(&quot;text&quot;)
+        .data(linkData)
+        .join(&quot;text&quot;)
+        .attr(&quot;class&quot;, &quot;link-label&quot;)
+        .attr(&quot;font-size&quot;, 8)
+        .attr(&quot;fill&quot;, &quot;#333&quot;)
+        .text(d =&gt; d.label);
+
+    const nodeGroupInner = nodeGroup.selectAll(&quot;g&quot;)
+        .data(nodeData)
+        .join(&quot;g&quot;);
+
+    nodeGroupInner.attr(&quot;transform&quot;, d =&gt; `translate(${d.x}, ${d.y})`);
+
+    const nodeRadius = d =&gt; d.id === currentPerson ? 25 : 18;
+
+    const node = nodeGroupInner.selectAll(&quot;circle&quot;)
+        .data(d =&gt; {
+            if (d.id === currentPerson) {
+                return [{id: d.id, group: '观测对象', index: 0, total: 1, data: d}];
+            }
+            const rels = appData.relations[currentPerson] || [];
+            const myRels = rels.filter(r =&gt; r.target === d.id);
+            return myRels.map((rel, idx) =&gt; {
+                return {id: d.id, group: rel.type, index: idx, total: myRels.length, data: d};
+            });
+        })
+        .join(&quot;circle&quot;)
+        .attr(&quot;class&quot;, &quot;node&quot;)
+        .attr(&quot;r&quot;, d =&gt; {
+            const total = d.total;
+            const r = nodeRadius(d.data);
+            return r * (total - d.index) / total;
+        })
+        .attr(&quot;fill&quot;, d =&gt; d.data.id === currentPerson ? '#ff4444' : getOrCreateTypeColor(d.group))
+        .on(&quot;click&quot;, (event, d) =&gt; {
+            if (d.data.id !== currentPerson) {
+                buildGraph(d.data.id);
+            }
+        });
+
+    nodeGroupInner.call(drag());
+
+    const labels = textGroup.selectAll(&quot;text&quot;)
+        .data(nodeData)
+        .join(&quot;text&quot;)
+        .attr(&quot;class&quot;, &quot;node-label&quot;)
+        .attr(&quot;font-size&quot;, d =&gt; d.id === currentPerson ? 14 : 10)
+        .attr(&quot;font-weight&quot;, d =&gt; d.id === currentPerson ? &quot;bold&quot; : &quot;normal&quot;)
+        .attr(&quot;dx&quot;, d =&gt; d.id === currentPerson ? 30 : 22)
+        .attr(&quot;dy&quot;, &quot;.35em&quot;)
+        .text(d =&gt; d.name);
+
+    simulation.on(&quot;tick&quot;, () =&gt; {
+        link
+            .attr(&quot;x1&quot;, d =&gt; d.source.x)
+            .attr(&quot;y1&quot;, d =&gt; d.source.y)
+            .attr(&quot;x2&quot;, d =&gt; d.target.x)
+            .attr(&quot;y2&quot;, d =&gt; d.target.y);
+
+        linkLabels
+            .attr(&quot;x&quot;, d =&gt; (d.source.x + d.target.x) / 2)
+            .attr(&quot;y&quot;, d =&gt; (d.source.y + d.target.y) / 2);
+
+        nodeGroupInner
+            .attr(&quot;transform&quot;, d =&gt; `translate(${d.x}, ${d.y})`);
+
+        labels
+            .attr(&quot;x&quot;, d =&gt; d.x)
+            .attr(&quot;y&quot;, d =&gt; d.y);
+    });
+
+    function drag() {
+        function dragstarted(event) {
+            if (!event.active) simulation.alphaTarget(0.3).restart();
+            event.subject.fx = event.subject.x;
+            event.subject.fy = event.subject.y;
+        }
+
+        function dragged(event) {
+            event.subject.fx = event.x;
+            event.subject.fy = event.y;
+        }
+
+        function dragended(event) {
+            if (!event.active) simulation.alphaTarget(0);
+            event.subject.fx = null;
+            event.subject.fy = null;
+        }
+
+        return d3.drag()
+            .on(&quot;start&quot;, dragstarted)
+            .on(&quot;drag&quot;, dragged)
+            .on(&quot;end&quot;, dragended);
+    }
+}
+
+// 刷新图例
+function refreshLegendForAllTypes() {
+    const legendContent = document.getElementById('legend');
+    const existingTypes = new Set();
+    
+    Object.keys(appData.relations).forEach(source =&gt; {
+        appData.relations[source].forEach(rel =&gt; {
+            if (rel.type &amp;&amp; rel.type !== '观测对象') {
+                existingTypes.add(rel.type);
+            }
+        });
+    });
+    
+    const types = Array.from(existingTypes);
+    let html = '&lt;h3&gt;关系颜色&lt;/h3&gt;';
+    html += '&lt;div class=&quot;legend-item&quot;&gt;&lt;span class=&quot;legend-color&quot; style=&quot;background: #ff4444;&quot;&gt;&lt;/span&gt;&lt;span&gt;观测对象&lt;/span&gt;&lt;/div&gt;';
+    types.forEach(type =&gt; {
+        const color = getOrCreateTypeColor(type);
+        html += `&lt;div class=&quot;legend-item&quot;&gt;&lt;span class=&quot;legend-color&quot; style=&quot;background: ${color};&quot;&gt;&lt;/span&gt;&lt;span&gt;${type}&lt;/span&gt;&lt;/div&gt;`;
+    });
+    html += '&lt;div style=&quot;margin-top: 8px; font-size: 10px; color: #666;&quot;&gt;点击节点可跳转&lt;br&gt;滚轮缩放 • 拖拽节点&lt;/div&gt;';
+    legendContent.innerHTML = html;
+}
+
+// 初始化搜索
+function initSearch() {
+    const input = document.getElementById('search-input');
+    const suggestions = document.getElementById('suggestions');
+    let selectedIndex = -1;
+
+    input.addEventListener('input', () =&gt; {
+        const query = input.value.trim().toLowerCase();
+        if (!query) {
+            suggestions.classList.remove('show');
+            selectedIndex = -1;
+            return;
+        }
+        const matches = appData.people.filter(name =&gt;
+            name.toLowerCase().includes(query)
+        ).slice(0, 10);
+        if (matches.length === 0) {
+            suggestions.classList.remove('show');
+            selectedIndex = -1;
+            return;
+        }
+        suggestions.innerHTML = matches.map((name, idx) =&gt;
+            `&lt;div class=&quot;suggestion-item ${idx === 0 ? 'selected' : ''}&quot; data-name=&quot;${name}&quot;&gt;${name}&lt;/div&gt;`
+        ).join('');
+        selectedIndex = 0;
+        suggestions.classList.add('show');
+
+        document.querySelectorAll('.suggestion-item').forEach((item, idx) =&gt; {
+            item.addEventListener('click', () =&gt; {
+                selectPerson(item.dataset.name);
+            });
+        });
+    });
+
+    input.addEventListener('keydown', (e) =&gt; {
+        if (!suggestions.classList.contains('show')) return;
+        const items = document.querySelectorAll('.suggestion-item');
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            selectedIndex = (selectedIndex + 1) % items.length;
+            updateSelection(items, selectedIndex);
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            selectedIndex = (selectedIndex - 1 + items.length) % items.length;
+            updateSelection(items, selectedIndex);
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (selectedIndex &gt;= 0 &amp;&amp; selectedIndex &lt; items.length) {
+                const name = items[selectedIndex].dataset.name;
+                selectPerson(name);
+            }
+        }
+    });
+
+    document.addEventListener('click', (e) =&gt; {
+        if (!e.target.closest('#search-container')) {
+            suggestions.classList.remove('show');
+        }
+    });
+}
+
+// 更新选择
+function updateSelection(items, selectedIndex) {
+    items.forEach((item, idx) =&gt; {
+        item.classList.toggle('selected', idx === selectedIndex);
+    });
+}
+
+// 选择人物
+function selectPerson(name) {
+    document.getElementById('search-input').value = '';
+    document.getElementById('suggestions').classList.remove('show');
+    buildGraph(name);
+}
+
+// 窗口大小改变
+window.addEventListener('resize', () =&gt; {
+    if (currentPerson &amp;&amp; document.getElementById('graph-tab').classList.contains('active')) {
+        initSVG();
+        buildGraph(currentPerson);
+    }
+});
+
+// 关闭加载提示
+function closeLoadingOverlay() {
+    const overlay = document.getElementById('loading-overlay');
+    if (overlay) {
+        overlay.style.display = 'none';
+    }
+}
+
+// 初始化
+async function init() {
+    console.log('init starting');
+    initAdminTrigger();
+    initSVG();
+    initSearch();
+    await loadDataFromJSONBin();
+    console.log('After remote load, appData:', appData);
+    if (appData.people.length &gt; 0) {
+        buildGraph(appData.people[0]);
+    }
+    refreshRelationList();
+    updateStats();
+    refreshLegendForAllTypes();
+    closeLoadingOverlay();
+    console.log('init complete');
+}
+
+// 启动
+document.addEventListener('DOMContentLoaded', () =&gt; {
+    console.log('DOMContentLoaded fired');
+    const tabItems = document.querySelectorAll('.tab-item');
+    console.log('Found tab items:', tabItems.length);
+    tabItems.forEach(item =&gt; {
+        console.log('Adding click listener to tab:', item.dataset.tab);
+        item.addEventListener('click', () =&gt; {
+            console.log('Tab clicked:', item.dataset.tab);
+            const tab = item.dataset.tab;
+            tabItems.forEach(i =&gt; i.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c =&gt; c.classList.remove('active'));
+            item.classList.add('active');
+            const targetContent = document.getElementById(tab + '-tab');
+            if (targetContent) {
+                targetContent.classList.add('active');
+                console.log('Activated tab:', tab);
+            } else {
+                console.error('Tab content not found:', tab + '-tab');
+            }
+            if (tab === 'graph' &amp;&amp; currentPerson) {
+                setTimeout(() =&gt; {
+                    initSVG();
+                    buildGraph(currentPerson);
+                }, 10);
+            } else if (tab === 'add') {
+                refreshRelationList();
+                updateStats();
+            }
+        });
+    });
+    init();
+});
+&lt;/script&gt;
+
+&lt;div id=&quot;loading-overlay&quot;&gt;
+    &lt;div id=&quot;loading-box&quot;&gt;
+        &lt;p&gt;正在加载中，稍后&lt;/p&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe></div></div></section></main><footer class="footer">© 2026 燕云百业·众生渡</footer></div><script src="../app.js"></script></body></html>
